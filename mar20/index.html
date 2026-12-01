@@ -70,11 +70,15 @@ html, body {
 .prize-title { margin-top: -2px; font-size: 102px; line-height: .91; }
 
 .word {
-  --glyph-padding: .075em .075em .14em 0;
+  /* Leave room for italic glyphs that extend past their layout edges. */
+  --ink-overhang: .18em;
+  --glyph-padding: .075em calc(.075em + var(--ink-overhang)) .14em var(--ink-overhang);
   position: relative;
   display: block;
+  margin-inline: calc(-1 * var(--ink-overhang));
   transform-origin: 50% 77%;
   opacity: 0;
+  filter: drop-shadow(0 .055em .055em #02050a99);
 }
 
 .word::before, .word::after {
@@ -86,8 +90,7 @@ html, body {
 
 .word::before {
   color: #0b1427;
-  -webkit-text-stroke: .15em #0b1427;
-  text-shadow: 0 .10em 0 #070d19, 0 .15em .14em #02050ad4;
+  -webkit-text-stroke: .13em #0b1427;
 }
 
 .ink {
@@ -117,6 +120,7 @@ html, body {
 }
 
 .caption {
+  --ink-overhang: 0em;
   --glyph-padding: 0 .1em .14em 0;
   inline-size: max-content;
   margin: 3px 0 0 2px;
@@ -289,7 +293,7 @@ html, body {
               <span class="word gold unit" data-copy="ГРИВЕНЬ" style="--enter: 285ms; --leave: 160ms; --start-x: 30px;"><span class="ink">ГРИВЕНЬ</span></span>
             </span>
           </h1>
-          <p class="caption word" data-copy="PLAYSTATION 5 + GTA 6" style="--enter: 525ms; --landing: 470ms; --punch: 1.03; --leave: 45ms;"><span class="ink">PLAYSTATION 5 + GTA 6</span></p>
+          <p class="caption word" data-copy="ВИГРАВАЙ PLAYSTATION 5 + GTA 6" style="--enter: 525ms; --landing: 470ms; --punch: 1.03; --leave: 45ms;"><span class="ink">ВИГРАВАЙ PLAYSTATION 5 + GTA 6</span></p>
         </div>
         <div class="prize console"><div class="prize-tilt"><img alt="Консоль PlayStation 5 з контролером" data-asset="console"></div></div>
         <div class="prize gta"><div class="prize-tilt"><img alt="Обкладинка GTA 6" data-asset="gta"></div></div>
