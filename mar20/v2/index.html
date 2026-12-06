@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Розіграш за донат · OBS · Відео</title>
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      max-width: 320vh;
+      height: auto;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    video[data-playing] { visibility: visible; }
+  </style>
+</head>
+<body>
+  <video width="960" height="300" preload="auto" muted playsinline
+    aria-hidden="true" aria-label="Донать на ЗСУ 200 гривень. Вигравай PlayStation 5, GTA 6 та інші призи."></video>
+  <script>
+    const video = document.querySelector('video');
+    const intervalMs = 10 * 60_000;
+    const firstShowMs = 2_000;
+    const preview = location.hash === '#preview';
+    const quality = new URLSearchParams(location.search).get('quality');
+    const renderedPixels = Math.min(innerWidth, innerHeight * 3.2) * devicePixelRatio;
+    let useHighResolution = quality === 'hd' || (quality !== 'sd' && renderedPixels >= 1440);
+    let nextStart;
+    let playbackId = 0;
+
+    function hideVideo() {
+      video.removeAttribute('data-playing');
+      video.setAttribute('aria-hidden', 'true');
+    }
+
+    async function play() {
+      const currentPlayback = ++playbackId;
+      hideVideo();
+      try {
+        video.currentTime = 0;
+        await video.play();
+        if (currentPlayback === playbackId && !video.ended) {
+          video.setAttribute('data-playing', '');
+          video.setAttribute('aria-hidden', 'false');
+        }
+      } catch (error) {
+        if (currentPlayback === playbackId) console.warn('OBS widget playback:', error);
+      }
+    }
+
+    function tick() {
+      const now = Date.now();
+      if (now >= nextStart) {
+        const scheduled = nextStart + Math.floor((now - nextStart) / intervalMs) * intervalMs;
+        nextStart = scheduled + intervalMs;
+        if (now - scheduled < video.duration * 1_000) play();
+      }
+      setTimeout(tick, Math.max(0, nextStart - Date.now()));
+    }
+
+    function initialize() {
+      if (preview) {
+        setTimeout(play, 250);
+        addEventListener('keydown', (event) => {
+          if (event.code === 'KeyR' && !event.repeat) play();
+        });
+      } else {
+        nextStart = Date.now() + firstShowMs;
+        tick();
+      }
+    }
+
+    video.addEventListener('ended', hideVideo);
+    video.addEventListener('error', () => {
+      hideVideo();
+      if (useHighResolution) {
+        useHighResolution = false;
+        video.src = 'overlay.webm';
+      }
+    });
+    video.addEventListener('loadeddata', initialize, { once: true });
+    video.src = useHighResolution ? 'overlay-hd.webm' : 'overlay.webm';
+  </script>
+</body>
+</html>
